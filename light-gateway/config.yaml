@@ -1,0 +1,43 @@
+server:
+  addr: ":8080"
+  read_timeout: 5s
+  write_timeout: 10s
+  shutdown_timeout: 15s
+
+auth:
+  jwt_secret: "change-this-super-secret-jwt-key-in-prod"
+  api_keys:
+    "ak_live_987654321": "partner-service-a"
+    "ak_test_112233445": "internal-qa"
+
+rate_limit:
+  ip_rps: 50          # 单 IP 每秒请求数
+  ip_burst: 100       # 单 IP 突发容量
+  user_rps: 20        # 单用户/API Key 每秒请求数
+  user_burst: 40      # 单用户/API Key 突发容量
+
+circuit_breaker:
+  failure_threshold: 5    # 连续失败次数触发熔断
+  open_timeout: 10s       # 熔断打开后进入半开的等待时间
+  half_open_max_req: 3    # 半开状态允许放行的探测请求数
+
+routes:
+  - path: "/api/v1/orders"
+    strip_prefix: ""
+    timeout: 3s
+    auth_mode: "jwt"        # none | jwt | apikey | any
+    lb_strategy: "round_robin"
+    backends:
+      - url: "http://127.0.0.1:9001"
+        weight: 1
+      - url: "http://127.0.0.1:9002"
+        weight: 1
+
+  - path: "/api/v1/public"
+    strip_prefix: "/api/v1/public"
+    timeout: 2s
+    auth_mode: "apikey"
+    lb_strategy: "round_robin"
+    backends:
+      - url: "http://127.0.0.1:9003"
+        weight: 1

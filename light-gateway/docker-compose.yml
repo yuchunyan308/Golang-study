@@ -1,0 +1,9 @@
+services:
+  gateway:
+    build: .
+    container_name: light-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
